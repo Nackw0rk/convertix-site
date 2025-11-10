@@ -1,0 +1,103 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convertix — Convertisseurs & Calculatrices</title>
+<link rel="icon" href="icone.ico">
+<style>
+:root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#7dd3fc;--glass: rgba(255,255,255,0.03)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#e6eef6;background:linear-gradient(180deg,#071026 0%, #071026 60%, #042335 100%);-webkit-font-smoothing:antialiased}
+header{padding:20px 18px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;flex-direction:column}
+h1{margin:0;font-size:20px}
+p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+nav{background:var(--card);border-radius:12px;padding:12px;margin-bottom:18px}
+nav a{color:var(--accent);margin-right:12px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+main{max-width:980px;margin:16px auto;padding:18px}
+.card{background:var(--glass);padding:18px;border-radius:12px;margin-bottom:12px}
+.card h2{margin-top:0;color:var(--accent)}
+</style>
+</head>
+<body>
+<header style="display:flex; align-items:center; gap:12px; padding:20px;">
+<img src="logoSite.png" alt="Convertix Logo" style="height:48px;">
+<div class="brand">
+<h1>Convertix</h1>
+<p class="lead">IMC • EUR↔USD • Température • Prêt • Salaire Net</p>
+</div>
+</header>
+<nav>
+<a href="index.html">Accueil</a>
+<a href="imc.html">IMC</a>
+<a href="fx.html">EUR/USD</a>
+<a href="temp.html">Température</a>
+<a href="loan.html">Prêt</a>
+<a href="netsalary.html">Salaire Net</a>
+</nav>
+<main>
+<div class="card">
+<h2>Bienvenue sur Convertix</h2>
+<p>Convertix propose une série de mini-outils gratuits pour calculer rapidement :</p>
+<ul>
+<li>Indice de Masse Corporelle (IMC)</li>
+<li>Conversion EUR ↔ USD</li>
+<li>Conversion de température (°C, °F, K)</li>
+<li>Calcul de mensualité de prêt</li>
+<li>Estimation du salaire net mensuel</li>
+</ul>
+<p>Utilisez le menu ci-dessus pour accéder directement à chaque outil.</p>
+<p class="small">Astuce : partage le lien sur TikTok, communautés ou forums spécialisés pour générer du trafic.</p>
+</div>
+</main>
+<!-- Bandeau de consentement cookies + script AdSense -->
+<div id="cookie-consent" style="position:fixed;bottom:0;left:0;width:100%;background:#0b1220;color:#e6eef6;padding:12px 18px;text-align:center;z-index:1000;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:14px;border-top:2px solid #7dd3fc;">
+    <span>Ce site utilise des cookies pour les publicités Google. Acceptez ou refusez.</span>
+    <div style="margin-top:4px;">
+      <button id="cookie-accept" style="background:#7dd3fc;color:#042233;border:none;padding:6px 12px;border-radius:6px;margin-right:6px;cursor:pointer;font-weight:600;">Accepter</button>
+      <button id="cookie-decline" style="background:#555;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;">Refuser</button>
+    </div>
+  </div>
+  
+  <script>
+    if(localStorage.getItem('cookieConsent')) {
+      document.getElementById('cookie-consent').style.display = 'none';
+    }
+  
+    document.getElementById('cookie-accept').onclick = function(){
+      localStorage.setItem('cookieConsent', 'accepted');
+      document.getElementById('cookie-consent').style.display = 'none';
+      loadAds();
+    }
+  
+    document.getElementById('cookie-decline').onclick = function(){
+      localStorage.setItem('cookieConsent', 'declined');
+      document.getElementById('cookie-consent').style.display = 'none';
+    }
+  
+    function loadAds(){
+      const adScript = document.createElement('script');
+      adScript.async = true;
+      adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+      document.body.appendChild(adScript);
+  
+      const adIns = document.createElement('ins');
+      adIns.className = 'adsbygoogle';
+      adIns.style.display = 'block';
+      adIns.setAttribute('data-ad-client', 'ca-pub-XXXXXXXXXXXXXXXX'); // remplace par ton ID AdSense
+      adIns.setAttribute('data-ad-slot', 'YYYYYYYYYY'); // remplace par ton slot
+      adIns.setAttribute('data-ad-format', 'auto');
+      adIns.setAttribute('data-full-width-responsive', 'true');
+      document.body.insertBefore(adIns, document.body.firstChild);
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    }
+  
+    if(localStorage.getItem('cookieConsent') === 'accepted'){
+      loadAds();
+    }
+  </script>
+</body>
+</html>

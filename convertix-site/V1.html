@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title> Convertix — Convertisseurs & Calculatrices</title>
+  <meta name="description" content="Convertix Mini-outils gratuits : IMC, convertisseur EUR↔USD, température, calculateur de prêt et estimation salaire net. 100% côté client et gratuit." />
+  <link rel="icon" type="image/x-icon" href="icone.ico" /> 
+  <style>
+    
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#7dd3fc;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#e6eef6;background:linear-gradient(180deg,#071026 0%, #071026 60%, #042335 100%);-webkit-font-smoothing:antialiased}
+    header{padding:20px 18px;display:flex;align-items:center;gap:12px}
+    .brand{display:flex;flex-direction:column}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    main{max-width:980px;margin:16px auto;padding:18px}
+    .grid{display:grid;grid-template-columns:260px 1fr;gap:18px}
+
+    nav{background:var(--card);border-radius:12px;padding:12px;height:fit-content}
+    nav button{display:block;width:100%;background:transparent;color:var(--muted);border:0;padding:10px 12px;text-align:left;border-radius:8px;margin-bottom:6px;cursor:pointer}
+    nav button.active{background:linear-gradient(90deg,rgba(125,211,252,0.08),rgba(125,211,252,0.03));color:var(--accent);font-weight:600}
+
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;min-height:260px}
+    .card{background:var(--glass);padding:14px;border-radius:10px;margin-bottom:12px}
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input[type=text], input[type=number], select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .row{display:flex;gap:10px}
+    .row > *{flex:1}
+    button.primary{background:linear-gradient(90deg,#06b6d4,#7dd3fc);border:0;padding:10px 12px;border-radius:8px;color:#042233;font-weight:700;cursor:pointer}
+    .result{margin-top:10px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);font-weight:600}
+
+    footer{max-width:980px;margin:8px auto 60px;padding:8px 18px;color:var(--muted);font-size:13px}
+
+    .small{font-size:13px;color:var(--muted)}
+    .inline{display:inline-block}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+    @media (max-width:880px){.grid{grid-template-columns:1fr;}.brand{flex-direction:row;align-items:center} nav{display:flex;overflow:auto}}
+  </style>
+</head>
+
+<body>
+    <header style="display:flex; align-items:center; gap:12px; padding:20px;">
+        <img src="logoSite.png" alt="Mini-Outils Logo" style="height:48px;">
+        <div class="brand">
+         <h1>Convertix</h1>
+        <p class="lead">IMC • EUR↔USD • Température • Prêt • Salaire Net</p>
+    </div>
+</header>
+
+  <main>
+    <div class="grid">
+      <nav>
+        <button class="tab-btn active" data-tab="bmi">Calculateur IMC</button>
+        <button class="tab-btn" data-tab="fx">Convertisseur EUR ↔ USD</button>
+        <button class="tab-btn" data-tab="temp">Convertisseur Température</button>
+        <button class="tab-btn" data-tab="loan">Calculateur de prêt</button>
+        <button class="tab-btn" data-tab="netsalary">Estimation Salaire Net</button>
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:10px 0">
+        <div class="small">Astuce : partage le lien sur TikTok, communautés ou forums spécialisés.</div>
+      </nav>
+
+      <section>
+        <div id="bmi" class="panel" data-visible>
+          <h2>IMC — Indice de Masse Corporelle</h2>
+          <div class="card">
+            <label>Poids (kg)</label>
+            <input id="bmi-weight" type="number" min="20" max="500" value="75">
+            <label>Taille (cm)</label>
+            <input id="bmi-height" type="number" min="50" max="260" value="180">
+            <div class="actions">
+              <button id="bmi-calc" class="primary">Calculer l'IMC</button>
+              <button id="bmi-copy">Copier</button>
+            </div>
+            <div id="bmi-result" class="result small" aria-live="polite"></div>
+          </div>
+          <div class="small">Interprétation standard : &lt;18.5 maigre • 18.5–24.9 normal • 25–29.9 surpoids • ≥30 obésité.</div>
+        </div>
+
+        <div id="fx" class="panel" hidden>
+          <h2>Convertisseur EUR ↔ USD (offline)</h2>
+          <div class="card">
+            <label>Montant</label>
+            <input id="fx-amount" type="number" value="10" min="0" step="0.01">
+            <label>Direction</label>
+            <select id="fx-direction">
+              <option value="EURtoUSD">EUR → USD</option>
+              <option value="USDtoEUR">USD → EUR</option>
+            </select>
+            <label>Taux (manuel)</label>
+            <input id="fx-rate" type="number" value="1.10" step="0.0001">
+            <div class="actions">
+              <button id="fx-calc" class="primary">Convertir</button>
+              <button id="fx-update-rate">Mettre taux depuis internet</button>
+              <button id="fx-copy">Copier</button>
+            </div>
+            <div id="fx-result" class="result small"></div>
+          </div>
+          <div class="small">Remarque : ce site fonctionne hors-ligne. Le taux par défaut est modifiable. Le bouton "Mettre taux depuis internet" tente de récupérer le taux (si navigateur autorise).</div>
+        </div>
+
+        <div id="temp" class="panel" hidden>
+          <h2>Convertisseur de température</h2>
+          <div class="card">
+            <label>Valeur</label>
+            <input id="temp-value" type="number" value="20" step="0.1">
+            <label>De</label>
+            <select id="temp-from">
+              <option value="C">Celsius (°C)</option>
+              <option value="F">Fahrenheit (°F)</option>
+              <option value="K">Kelvin (K)</option>
+            </select>
+            <label>Vers</label>
+            <select id="temp-to">
+              <option value="F">Fahrenheit (°F)</option>
+              <option value="C">Celsius (°C)</option>
+              <option value="K">Kelvin (K)</option>
+            </select>
+            <div class="actions">
+              <button id="temp-calc" class="primary">Convertir</button>
+              <button id="temp-copy">Copier</button>
+            </div>
+            <div id="temp-result" class="result small"></div>
+          </div>
+        </div>
+
+        <div id="loan" class="panel" hidden>
+          <h2>Calculateur de prêt</h2>
+          <div class="card">
+            <label>Montant du prêt (€)</label>
+            <input id="loan-amount" type="number" value="15000" min="0" step="100">
+            <label>Taux annuel (%)</label>
+            <input id="loan-rate" type="number" value="4.5" step="0.01">
+            <label>Durée (années)</label>
+            <input id="loan-years" type="number" value="5" min="1" max="50">
+            <div class="row" style="margin-top:8px">
+              <button id="loan-calc" class="primary">Calculer</button>
+              <button id="loan-amort" >Afficher amortissement</button>
+            </div>
+            <div id="loan-result" class="result small"></div>
+            <div id="loan-schedule" style="margin-top:10px;max-height:260px;overflow:auto;background:rgba(0,0,0,0.25);padding:8px;border-radius:8px;font-size:13px"></div>
+          </div>
+        </div>
+
+        <div id="netsalary" class="panel" hidden>
+          <h2>Estimation Salaire Net</h2>
+          <div class="card">
+            <label>Salaire brut mensuel (€)</label>
+            <input id="net-gross" type="number" value="2500" step="10">
+            <label>Déductions (%)</label>
+            <input id="net-deduction" type="number" value="23" step="0.1">
+            <div class="small" style="margin:6px 0">Préréglages : <button class="preset" data-val="23">France (≈23%)</button> <button class="preset" data-val="30">UK (≈30%)</button> <button class="preset" data-val="25">US (≈25%)</button></div>
+            <div class="actions">
+              <button id="net-calc" class="primary">Estimer le net</button>
+              <button id="net-copy">Copier</button>
+            </div>
+            <div id="net-result" class="result small"></div>
+          </div>
+          <div class="small">Note : il s'agit d'une estimation. Les charges sociales et impôts varient selon le pays et la situation personnelle.</div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- Placeholder pour publicités (ex: Google AdSense) -->
+    <!-- Pour activer AdSense, insère ici le script fourni par Google et place les snippets d'annonces où tu veux. Exemple :
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="YYYYYYYYYY"
+         data-ad-format="auto"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+
+  </main>
+  <footer>
+  </footer>
+
+  <script>
+    // ---------- Navigation / tabs ----------
+    document.querySelectorAll('.tab-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('section .panel').forEach(p=>{ p.hidden = p.id !== tab; p.datasetVisible = p.id===tab});
+      });
+    });
+
+    // ---------- BMI ----------
+    function calcBMI(){
+      const w = parseFloat(document.getElementById('bmi-weight').value);
+      const h = parseFloat(document.getElementById('bmi-height').value) / 100;
+      if(!w || !h){document.getElementById('bmi-result').textContent = 'Renseigne poids et taille.'; return}
+      const imc = w / (h*h);
+      const imcR = Math.round(imc*10)/10;
+      let cat = '';
+      if(imc<18.5) cat='Maigre';
+      else if(imc<25) cat='Normal';
+      else if(imc<30) cat='Surpoids';
+      else cat='Obésité';
+      document.getElementById('bmi-result').textContent = `IMC : ${imcR} — ${cat}`;
+    }
+    document.getElementById('bmi-calc').addEventListener('click',calcBMI);
+    document.getElementById('bmi-copy').addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('bmi-result').textContent||'');});
+
+    // ---------- FX (EUR<>USD) ----------
+    async function fetchRate(){
+      // essaie d'utiliser exchangerate.host (CORS-friendly) ou fetch échoue silencieusement
+      try{
+        const r = await fetch('https://api.exchangerate.host/latest?base=EUR&symbols=USD');
+        const j = await r.json();
+        if(j && j.rates && j.rates.USD){
+          document.getElementById('fx-rate').value = j.rates.USD.toFixed(6);
+          return j.rates.USD;
+        }
+      }catch(e){console.log('fetch rate failed',e)}
+      return null;
+    }
+    document.getElementById('fx-update-rate').addEventListener('click',async ()=>{
+      document.getElementById('fx-update-rate').textContent='Récupération...';
+      await fetchRate();
+      document.getElementById('fx-update-rate').textContent='Mettre taux depuis internet';
+    });
+    document.getElementById('fx-calc').addEventListener('click',()=>{
+      const amt = parseFloat(document.getElementById('fx-amount').value)||0;
+      const dir = document.getElementById('fx-direction').value;
+      const rate = parseFloat(document.getElementById('fx-rate').value)||1;
+      let res = 0;
+      if(dir==='EURtoUSD') res = amt * rate;
+      else res = amt / rate;
+      document.getElementById('fx-result').textContent = `${amt} ${dir==='EURtoUSD'? 'EUR' : 'USD'} → ${res.toFixed(2)} ${dir==='EURtoUSD'? 'USD' : 'EUR'} (taux ${rate})`;
+    });
+    document.getElementById('fx-copy').addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('fx-result').textContent||'');});
+
+    // ---------- Temp ----------
+    function convertTemp(v,from,to){
+      v = parseFloat(v);
+      if(from===to) return v;
+      // convert to Celsius first
+      let c;
+      if(from==='C') c = v;
+      if(from==='F') c = (v-32) * 5/9;
+      if(from==='K') c = v - 273.15;
+      let out;
+      if(to==='C') out = c;
+      if(to==='F') out = c * 9/5 + 32;
+      if(to==='K') out = c + 273.15;
+      return out;
+    }
+    document.getElementById('temp-calc').addEventListener('click',()=>{
+      const v = document.getElementById('temp-value').value;
+      const from = document.getElementById('temp-from').value;
+      const to = document.getElementById('temp-to').value;
+      const r = convertTemp(v,from,to);
+      document.getElementById('temp-result').textContent = `${v} ${from} → ${r.toFixed(2)} ${to}`;
+    });
+    document.getElementById('temp-copy').addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('temp-result').textContent||'');});
+
+    // ---------- Loan ----------
+    function loanMonthlyPayment(amount,annualRate,years){
+      const r = annualRate/100/12; // monthly rate
+      const n = years*12;
+      if(r===0) return amount / n;
+      return (amount * r) / (1 - Math.pow(1+r, -n));
+    }
+    document.getElementById('loan-calc').addEventListener('click',()=>{
+      const amt = parseFloat(document.getElementById('loan-amount').value)||0;
+      const rate = parseFloat(document.getElementById('loan-rate').value)||0;
+      const years = parseFloat(document.getElementById('loan-years').value)||1;
+      const monthly = loanMonthlyPayment(amt,rate,years);
+      document.getElementById('loan-result').textContent = `Mensualité : ${monthly.toFixed(2)} € (pour ${years} an(s) au taux ${rate}%).`;
+      document.getElementById('loan-schedule').innerHTML = '';
+    });
+
+    document.getElementById('loan-amort').addEventListener('click',()=>{
+      const amt = parseFloat(document.getElementById('loan-amount').value)||0;
+      const rate = parseFloat(document.getElementById('loan-rate').value)||0;
+      const years = parseFloat(document.getElementById('loan-years').value)||1;
+      const monthly = loanMonthlyPayment(amt,rate,years);
+      const n = years*12;
+      let balance = amt;
+      let html = '<table style="width:100%;border-collapse:collapse"><tr><th>#</th><th>Mens.</th><th>Intérêt</th><th>Capital</th><th>Restant</th></tr>';
+      for(let i=1;i<=n;i++){
+        const monthlyRate = rate/100/12;
+        const interest = balance * monthlyRate;
+        const principal = monthly - interest;
+        balance -= principal;
+        html += `<tr style="font-size:13px"><td>${i}</td><td>${monthly.toFixed(2)} €</td><td>${interest.toFixed(2)} €</td><td>${principal.toFixed(2)} €</td><td>${Math.max(balance,0).toFixed(2)} €</td></tr>`;
+        if(i>120) { html += '<tr><td colspan="5">... (table tronquée)</td></tr>'; break; }
+      }
+      html += '</table>';
+      document.getElementById('loan-schedule').innerHTML = html;
+    });
+
+    // ---------- Net salary ----------
+    document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{document.getElementById('net-deduction').value = b.dataset.val;}));
+    document.getElementById('net-calc').addEventListener('click',()=>{
+      const gross = parseFloat(document.getElementById('net-gross').value)||0;
+      const ded = parseFloat(document.getElementById('net-deduction').value)||0;
+      const net = gross * (1 - ded/100);
+      document.getElementById('net-result').textContent = `Estimation : ${net.toFixed(2)} € net par mois (déductions ${ded}% ).`;
+    });
+    document.getElementById('net-copy').addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('net-result').textContent||'');});
+
+    // ---------- small UX: enter key ----------
+    document.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const panel = e.target.closest('.panel'); if(panel){ panel.querySelector('button.primary')?.click(); }}}));
+
+    // ---------- onload: try to set FX default from storage or fetch ----------
+    (async ()=>{
+      const savedRate = localStorage.getItem('fx-rate');
+      if(savedRate) document.getElementById('fx-rate').value = savedRate;
+      const r = await fetchRate();
+      if(r) localStorage.setItem('fx-rate', r);
+    })();
+
+    // ---------- accessibility: focus first input ----------
+    document.addEventListener('visibilitychange',()=>{});
+    document.querySelector('#bmi-weight').focus();
+  </script>
+</body>
+</html>

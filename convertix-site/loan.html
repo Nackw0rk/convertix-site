@@ -1,0 +1,148 @@
+<!-- loan.html -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convertix — Calculateur de Prêt</title>
+<link rel="icon" href="icone.ico">
+<style>
+:root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#7dd3fc;--glass: rgba(255,255,255,0.03)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#e6eef6;background:linear-gradient(180deg,#071026 0%, #071026 60%, #042335 100%);-webkit-font-smoothing:antialiased}
+header{padding:20px 18px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;flex-direction:column}
+h1{margin:0;font-size:20px}
+p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+nav{background:var(--card);border-radius:12px;padding:12px;margin-bottom:18px}
+nav a{color:var(--accent);margin-right:12px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+main{max-width:980px;margin:16px auto;padding:18px}
+.panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;min-height:260px}
+.card{background:var(--glass);padding:14px;border-radius:10px;margin-bottom:12px}
+label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+input[type=text], input[type=number], select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+.row{display:flex;gap:10px}.row> *{flex:1}
+button.primary{background:linear-gradient(90deg,#06b6d4,#7dd3fc);border:0;padding:10px 12px;border-radius:8px;color:#042233;font-weight:700;cursor:pointer}
+.result{margin-top:10px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);font-weight:600}
+</style>
+</head>
+<body>
+<header style="display:flex; align-items:center; gap:12px; padding:20px;">
+<img src="logoSite.png" alt="Convertix Logo" style="height:48px;">
+<div class="brand">
+<h1>Convertix</h1>
+<p class="lead">IMC • EUR↔USD • Température • Prêt • Salaire Net</p>
+</div>
+</header>
+<nav>
+<a href="index.html">Accueil</a>
+<a href="imc.html">IMC</a>
+<a href="fx.html">EUR/USD</a>
+<a href="temp.html">Température</a>
+<a href="loan.html">Prêt</a>
+<a href="netsalary.html">Salaire Net</a>
+</nav>
+<main>
+<div id="loan" class="panel" data-visible>
+<h2>Calculateur de prêt</h2>
+<div class="card">
+<label>Montant du prêt (€)</label>
+<input id="loan-amount" type="number" value="15000" min="0" step="100">
+<label>Taux annuel (%)</label>
+<input id="loan-rate" type="number" value="4.5" step="0.01">
+<label>Durée (années)</label>
+<input id="loan-years" type="number" value="5" min="1" max="50">
+<div class="row" style="margin-top:8px">
+<button id="loan-calc" class="primary">Calculer</button>
+<button id="loan-amort">Afficher amortissement</button>
+</div>
+<div id="loan-result" class="result"></div>
+<div id="loan-schedule" style="margin-top:10px;max-height:260px;overflow:auto;background:rgba(0,0,0,0.25);padding:8px;border-radius:8px;font-size:13px"></div>
+</div>
+</div>
+</main>
+<script>
+function loanMonthlyPayment(amount,annualRate,years){
+  const r=annualRate/100/12;
+  const n=years*12;
+  if(r===0) return amount/n;
+  return (amount*r)/(1-Math.pow(1+r,-n));
+}
+document.getElementById('loan-calc').addEventListener('click',()=>{
+  const amt=parseFloat(document.getElementById('loan-amount').value)||0;
+  const rate=parseFloat(document.getElementById('loan-rate').value)||0;
+  const years=parseFloat(document.getElementById('loan-years').value)||1;
+  const monthly=loanMonthlyPayment(amt,rate,years);
+  document.getElementById('loan-result').textContent=`Mensualité : ${monthly.toFixed(2)} € (pour ${years} an(s) au taux ${rate}%).`;
+  document.getElementById('loan-schedule').innerHTML='';
+});
+document.getElementById('loan-amort').addEventListener('click',()=>{
+  const amt=parseFloat(document.getElementById('loan-amount').value)||0;
+  const rate=parseFloat(document.getElementById('loan-rate').value)||0;
+  const years=parseFloat(document.getElementById('loan-years').value)||1;
+  const monthly=loanMonthlyPayment(amt,rate,years);
+  const n=years*12;
+  let balance=amt;
+  let html='<table style="width:100%;border-collapse:collapse"><tr><th>#</th><th>Mens.</th><th>Intérêt</th><th>Capital</th><th>Restant</th></tr>';
+  for(let i=1;i<=n;i++){
+    const monthlyRate=rate/100/12;
+    const interest=balance*monthlyRate;
+    const principal=monthly-interest;
+    balance-=principal;
+    html+=`<tr style="font-size:13px"><td>${i}</td><td>${monthly.toFixed(2)} €</td><td>${interest.toFixed(2)} €</td><td>${principal.toFixed(2)} €</td><td>${Math.max(balance,0).toFixed(2)} €</td></tr>`;
+    if(i>120){html+='<tr><td colspan="5">... (table tronquée)</td></tr>'; break;}
+  }
+  html+='</table>';
+  document.getElementById('loan-schedule').innerHTML=html;
+});
+document.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('loan-calc').click();}}));
+</script>
+<!-- Bandeau de consentement cookies + script AdSense -->
+<div id="cookie-consent" style="position:fixed;bottom:0;left:0;width:100%;background:#0b1220;color:#e6eef6;padding:12px 18px;text-align:center;z-index:1000;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:14px;border-top:2px solid #7dd3fc;">
+    <span>Ce site utilise des cookies pour les publicités Google. Acceptez ou refusez.</span>
+    <div style="margin-top:4px;">
+      <button id="cookie-accept" style="background:#7dd3fc;color:#042233;border:none;padding:6px 12px;border-radius:6px;margin-right:6px;cursor:pointer;font-weight:600;">Accepter</button>
+      <button id="cookie-decline" style="background:#555;color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;">Refuser</button>
+    </div>
+  </div>
+  
+  <script>
+    if(localStorage.getItem('cookieConsent')) {
+      document.getElementById('cookie-consent').style.display = 'none';
+    }
+  
+    document.getElementById('cookie-accept').onclick = function(){
+      localStorage.setItem('cookieConsent', 'accepted');
+      document.getElementById('cookie-consent').style.display = 'none';
+      loadAds();
+    }
+  
+    document.getElementById('cookie-decline').onclick = function(){
+      localStorage.setItem('cookieConsent', 'declined');
+      document.getElementById('cookie-consent').style.display = 'none';
+    }
+  
+    function loadAds(){
+      const adScript = document.createElement('script');
+      adScript.async = true;
+      adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+      document.body.appendChild(adScript);
+  
+      const adIns = document.createElement('ins');
+      adIns.className = 'adsbygoogle';
+      adIns.style.display = 'block';
+      adIns.setAttribute('data-ad-client', 'ca-pub-XXXXXXXXXXXXXXXX'); // remplace par ton ID AdSense
+      adIns.setAttribute('data-ad-slot', 'YYYYYYYYYY'); // remplace par ton slot
+      adIns.setAttribute('data-ad-format', 'auto');
+      adIns.setAttribute('data-full-width-responsive', 'true');
+      document.body.insertBefore(adIns, document.body.firstChild);
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    }
+  
+    if(localStorage.getItem('cookieConsent') === 'accepted'){
+      loadAds();
+    }
+  </script>
+</body>
+</html>

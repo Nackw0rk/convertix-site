@@ -1,0 +1,80 @@
+<!-- Exemple : imc.html -->
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Convertix — Calculateur IMC</title>
+  <link rel="icon" type="image/x-icon" href="icone.ico" />
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#7dd3fc;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#e6eef6;background:linear-gradient(180deg,#071026 0%, #071026 60%, #042335 100%);-webkit-font-smoothing:antialiased}
+    header{padding:20px 18px;display:flex;align-items:center;gap:12px}
+    .brand{display:flex;flex-direction:column}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+    nav{background:var(--card);border-radius:12px;padding:12px;margin-bottom:18px}
+    nav a{color:var(--accent);margin-right:12px;text-decoration:none;font-weight:600}
+    nav a:hover{text-decoration:underline}
+    main{max-width:980px;margin:16px auto;padding:18px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;min-height:260px}
+    .card{background:var(--glass);padding:14px;border-radius:10px;margin-bottom:12px}
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input[type=text], input[type=number], select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    .row{display:flex;gap:10px}.row> *{flex:1}
+    button.primary{background:linear-gradient(90deg,#06b6d4,#7dd3fc);border:0;padding:10px 12px;border-radius:8px;color:#042233;font-weight:700;cursor:pointer}
+    .result{margin-top:10px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);font-weight:600}
+  </style>
+</head>
+<body>
+<header style="display:flex; align-items:center; gap:12px; padding:20px;">
+  <img src="logoSite.png" alt="Convertix Logo" style="height:48px;">
+  <div class="brand">
+    <h1>Convertix</h1>
+    <p class="lead">IMC • EUR↔USD • Température • Prêt • Salaire Net</p>
+  </div>
+</header>
+<nav>
+  <a href="index.html">Accueil</a>
+  <a href="imc.html">IMC</a>
+  <a href="fx.html">EUR/USD</a>
+  <a href="temp.html">Température</a>
+  <a href="loan.html">Prêt</a>
+  <a href="netsalary.html">Salaire Net</a>
+</nav>
+<main>
+  <div id="bmi" class="panel" data-visible>
+    <h2>IMC — Indice de Masse Corporelle</h2>
+    <div class="card">
+      <label>Poids (kg)</label>
+      <input id="bmi-weight" type="number" min="20" max="500" value="75">
+      <label>Taille (cm)</label>
+      <input id="bmi-height" type="number" min="50" max="260" value="180">
+      <div class="row" style="margin-top:8px">
+        <button id="bmi-calc" class="primary">Calculer l'IMC</button>
+        <button id="bmi-copy">Copier</button>
+      </div>
+      <div id="bmi-result" class="result"></div>
+    </div>
+    <div class="small">Interprétation standard : &lt;18.5 maigre • 18.5–24.9 normal • 25–29.9 surpoids • ≥30 obésité.</div>
+  </div>
+</main>
+<script>
+function calcBMI(){
+  const w = parseFloat(document.getElementById('bmi-weight').value);
+  const h = parseFloat(document.getElementById('bmi-height').value)/100;
+  if(!w || !h){document.getElementById('bmi-result').textContent='Renseigne poids et taille.';return}
+  const imc = w/(h*h);
+  const imcR=Math.round(imc*10)/10;
+  let cat='';
+  if(imc<18.5) cat='Maigre'; else if(imc<25) cat='Normal'; else if(imc<30) cat='Surpoids'; else cat='Obésité';
+  document.getElementById('bmi-result').textContent=`IMC : ${imcR} — ${cat}`;
+}
+document.getElementById('bmi-calc').addEventListener('click',calcBMI);
+document.getElementById('bmi-copy').addEventListener('click',()=>{navigator.clipboard.writeText(document.getElementById('bmi-result').textContent||'');});
+document.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('bmi-calc').click();}}));
+document.getElementById('bmi-weight').focus();
+</script>
+</body>
+</html>
